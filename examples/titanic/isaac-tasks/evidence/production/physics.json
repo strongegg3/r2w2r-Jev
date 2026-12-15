@@ -1,0 +1,50 @@
+{
+  "engine": "Isaac Sim 5.1.0 / CPU PhysX TGS",
+  "approach": "outside",
+  "hz": 720,
+  "fps": 24,
+  "frames": 84,
+  "gravity_m_s2": 9.81,
+  "gravity_compensation": false,
+  "dynamic_bodies": 16,
+  "ball_joints": 14,
+  "fixed_stance_pins": 2,
+  "control": "pairwise equal and opposite torque PD; position written only when authoring the initial USD",
+  "shape_model": "standing lower-body support, trunk/head and left/right upper-arm/forearm/hand rigid proxies; palms use pad spheres",
+  "condition": "palm contacts enabled",
+  "maximum_joint_pivot_gap_m": 2.8934027395427694e-06,
+  "max_angular_speed_rad_s": 1.0442508459091187,
+  "final_wrist_lift_m": {
+    "Rose/L": 0.3986910581588745,
+    "Rose/R": 0.40799379348754883,
+    "Jack/L": 0.2601974606513977,
+    "Jack/R": 0.2596675157546997
+  },
+  "mean_node_origin_target_distance_m": 0.009833876553198641,
+  "per_side_palm_impulse_ns": [
+    7.158504755909534,
+    7.095188055747401
+  ],
+  "contact_frames": [
+    46,
+    47
+  ],
+  "deepest_support_proxy_penetration_m": [
+    2.339482307434082e-06,
+    2.6747584342956543e-06
+  ],
+  "last_24_frames_mean_palm_force_magnitude_N": [
+    3.7906032864648638,
+    3.7361466656850872
+  ],
+  "last_24_frames_upward_force_on_rose_N": [
+    3.7801021989434958,
+    3.730587867554277
+  ],
+  "impulse_by_pair_ns": {
+    "Rose/R_forearm + Jack/R_hand": 7.0951880557473945,
+    "Rose/L_forearm + Jack/L_hand": 7.158504755909535,
+    "Rose/L_upperarm + Jack/L_forearm": 0.21687653148841207,
+    "Rose/R_upperarm + Jack/R_forearm": 0.0
+  }
+}

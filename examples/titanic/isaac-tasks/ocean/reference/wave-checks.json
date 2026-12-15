@@ -1,0 +1,36 @@
+{
+  "method": "finite-depth linear potential flow plus two-way reduced surge dynamics",
+  "units": "m, m/s, s, Pa, N",
+  "density_kg_m3": 1025.0,
+  "gravity_m_s2": 9.81,
+  "depth_m": 40.0,
+  "ship_mass_kg": 52000000.0,
+  "ship_initial_speed_m_s": -8.6,
+  "domain_xy_m": [
+    1664,
+    1024
+  ],
+  "dx_m": 4,
+  "step_hz": 24,
+  "warmup_s": 20.0,
+  "visible_frames": 96,
+  "fps": 24,
+  "filmed_travel_m": 34.00230867261303,
+  "external_wake_peak_abs_m": 0.46482381224632263,
+  "external_wake_rms_m": 0.04363195598125458,
+  "max_surface_slope": 0.07840528379719416,
+  "mean_surge_wave_force_N": 17863.56630152543,
+  "force_range_N": [
+    3248.201933510514,
+    36520.803183327094
+  ],
+  "feedback_minus_prescribed_end_x_m": 0.12663249858918846,
+  "feedback_minus_prescribed_end_velocity_m_s": 0.010191743695639133,
+  "wave_free_surge_displacement_error_m": 1.3571366253017914e-12,
+  "unforced_analytical_elevation_error_m": 3.0531133177191805e-15,
+  "depth_wave_speed_upper_bound_m_s": 19.809088823063014,
+  "controls": [
+    "same incident water, no pressure footprint",
+    "same moving load, zero wave feedback to hull"
+  ]
+}

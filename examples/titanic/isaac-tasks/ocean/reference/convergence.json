@@ -1,0 +1,14 @@
+{
+  "(4, 48)": {
+    "final_grid_max_abs_m": 4.0508806705474854e-05,
+    "final_grid_rms_m": 3.8609846342296805e-06,
+    "surge_end_difference_m": 8.796458104143312e-07,
+    "mean_wave_load_difference_N": 1.5147347643141984
+  },
+  "(2, 24)": {
+    "final_grid_max_abs_m": 0.004183650016784668,
+    "final_grid_rms_m": 0.00027631642296910286,
+    "surge_end_difference_m": 0.00031084626392896553,
+    "mean_wave_load_difference_N": 42.795596958469105
+  }
+}

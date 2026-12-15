@@ -1,0 +1,10 @@
+{
+  "gas_solver": "Mantaflow (titanic-v27.1)",
+  "ship_solver": "new PhysX surge and finite-depth waves",
+  "registered_gas_frames": 96,
+  "native_vdb_files": 96,
+  "display_vdb_files": 96,
+  "max_outlet_registration_residual_m": 2.9296429321144686e-14,
+  "source_kit_sha256": "aa20f04b2b2b944d2f101635238ed0e15bd231f8337722df2b99ae6c8d21d710",
+  "coupling": "Cached hull-frame gas is rigidly registered to the new hull; wave load acts online on the hull; gas does not exert hull or wave forces."
+}

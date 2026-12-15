@@ -1,0 +1,5 @@
+# Preserve the archived solver bytes across platforms for the production SHA checks.
+source/**/*.py -text whitespace=cr-at-eol
+source/project/v9/water/plan_take.py whitespace=cr-at-eol,-blank-at-eof
+source/project/v9/water/shoot_take.py whitespace=cr-at-eol,-blank-at-eof
+source/**/UPSTREAM-LICENSE -text

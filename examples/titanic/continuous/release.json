@@ -1,0 +1,11 @@
+{
+  "edition": "v31",
+  "archive": "Titanic_Continuous_Assets.zip",
+  "bytes": 123910014,
+  "url": "https://github.com/real2worlds2real/real2worlds2real/releases/download/titanic-v31/Titanic_Continuous_Assets.zip",
+  "sha256": "581091afe227cac1d084c9918352122e3cb8dbe42c6789e97fcf386ae567db37",
+  "manifest_sha256": "fbb2a693710934c1487dbb5e750238c997f312c3c3c3cb6efaaffd93083f355e",
+  "picture_sha256": "e326c40c36997f8fc68fdd2f54fd98965a090bd57281807d316e6a69c6c671b9",
+  "fps": 24,
+  "frames": 677
+}

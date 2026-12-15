@@ -1,0 +1,16 @@
+{
+  "frame": 72,
+  "roi_xyxy": [
+    230,
+    98,
+    636,
+    207
+  ],
+  "threshold_rgb_levels": 10,
+  "sky_pixels_darker_with_smoke": 13250,
+  "roi_pixels": 44254,
+  "vdb": "Exhaust_0072.vdb",
+  "display_vdb_sha256": "ea217970e8be58661e63703266d14afc78d69153b8db8f584267590df024f7c4",
+  "with_smoke_rgb_sha256": "969cb3f58fb3879e243e7b6cc9d4740c999f1afed177a71896c6d996c20b2e2c",
+  "without_smoke_rgb_sha256": "f9e6b4a35e0c9784e905cf3b985be5741988eee197b2f8173c56f814262cf2d2"
+}

@@ -1,0 +1,64 @@
+{
+  "context": {
+    "experience_module": "articulated-palm-support",
+    "backend": "Isaac Sim 5.1 / CPU PhysX",
+    "mechanism": "two_person_palm_support"
+  },
+  "checks": [
+    {
+      "check": "initial",
+      "kind": "regression",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_seconds": 10.177735090255737,
+      "error": null
+    },
+    {
+      "check": "production",
+      "kind": "native",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_seconds": 10.179990530014038,
+      "error": null
+    },
+    {
+      "check": "control",
+      "kind": "native",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_seconds": 9.178293466567993,
+      "error": null
+    },
+    {
+      "check": "contact-intervention",
+      "kind": "integration",
+      "passed": true,
+      "returncode": 0,
+      "elapsed_seconds": 0.11453580856323242,
+      "error": null
+    }
+  ],
+  "artifacts_sha256": {
+    "control/motion.npz": "9404c20624fa5c0eec864a5a38d2c3215ca30019c41033c2e43b1f9b4f18d6d9",
+    "control/physics.json": "2fab2825dec04da2a938cac83ccf8b24e7830dfe0846f09b175d633080456886",
+    "initial/motion.npz": "a3f0290d326b9b0c834f0565a4242e147e3dc0e1464050b6e3ee4d32c08f9a79",
+    "initial/physics.json": "9af76209e9995f64146cbf01dd7864561ea2dce6aaef96fd71a5b8feb52fa089",
+    "production/motion.npz": "4e30075a508319efede9112fc40a9adf70898b2e7ff8fc036920bac313262bfb",
+    "production/physics.json": "21863062de48dac18e2b9cd71db5023e2baa3751291ae2733fb9d7db8b02b459"
+  },
+  "scope": {
+    "experience_module": "articulated-palm-support",
+    "backend": "Isaac Sim 5.1 / CPU PhysX",
+    "mechanism": "two_person_palm_support"
+  },
+  "status": "adopted",
+  "id": "bow-physical-support",
+  "procedure_sha256": "f568995f7e691db434524feac5d001125a9c04ff861230e82be7187787cd6d68",
+  "implementation_sha256": {
+    "physics_actor.py": "54e0a6f69a982b7129ac83a5f7cc47902906719e8235721d8eb793d556960697",
+    "compare_runs.py": "573e38edf6d26a003ed0ddb17f7a1b9c73fad5d7751daeb4bae23a5337292034",
+    "evolve_case.py": "e48829e4435d27a939a987d3f34c3a946f3097140d0c1a43505ed070fddd05a0",
+    "inputs/reference.npz": "a198d2dd24606d45a10ee0b78411ef43cb46c7cc578e442d6e8d7ffb00923e94"
+  },
+  "adoption_record_sha256": "2d0a912a38cad9b3e5493647c44ba79f630b781311d7c00f13d5e12fe4d27e3b"
+}

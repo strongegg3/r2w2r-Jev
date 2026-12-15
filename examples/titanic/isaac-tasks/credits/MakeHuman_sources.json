@@ -1,0 +1,38 @@
+{
+  "source_mesh": "https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data",
+  "source_asset_pack": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "asset_license": "CC0 1.0",
+  "system_asset_listing": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+  "body_and_rig_source": "MakeHuman HM08 base, Caucasian young adult macro shapes, mouth-corner-puller facial unit and default_weights.mhw",
+  "costume_source": [
+    "male_elegantsuit01",
+    "female_elegantsuit01"
+  ],
+  "appearance_sources": [
+    "ponytail01",
+    "short02",
+    "eyebrow001",
+    "eyelashes01",
+    "young_caucasian_female",
+    "young_caucasian_male"
+  ],
+  "generated_here": [
+    "period palette, shoulder-weighted garment retarget, bun, hand opposition and world-space support choreography",
+    "Blender camera, boat set, lantern-coloured sunset and surface"
+  ],
+  "runtime_sha256": {
+    "Rose.npz": "3d0ee830aaa51f2f72f785d60a8a7207d7f097a7b190337c61c9057060f698e7",
+    "Jack.npz": "9196d4e0d174bf4bb69b60d6b6da52ddc27447bd9bf63034ffa994b107010bd1",
+    "Rose-joints.json": "b5c95ef0fe165031562043142ccb91cfb4b8d1d8e64eba7a55d7703d1fd5ace8",
+    "Jack-joints.json": "cc7923d93e4ce9650c0ff74f9b72c8c80569725751193d6c90b0bde13f79b1c1",
+    "Rose-skin.jpg": "559f50b667e7825523299ae3f9a2773a383ce6afae0d78318ecd7d69dde49983",
+    "Jack-skin.jpg": "2b73fa07e83864e2a4a41e43b7eb389dd353a6d71cfdbca4d240d9adc36dbcde",
+    "ponytail01_diffuse.png": "dcb364300cac06ce8bef91b2f7c0970baf310898bbdd06b0c6b884ee9306eb97",
+    "short02_diffuse.png": "47fe33831a3929567c733356dd66243116e05df2ace1f884ddca0080b728229f",
+    "female_elegantsuit01_diffuse.png": "ebe6f2afcbaadbe56d5cee6e00bab45e97ce482f0be0e34491d16ca5f98b38ac",
+    "male_elegantsuit01_diffuse.png": "eba3c9b662a35f145f28c8932fe96c01db258080daf1a1c09807def5497e3420",
+    "eyebrow001.png": "9940f7d0b1b223709a19b05156ba6f6e9e4dbdbced02d7574f4d51d72c58967b",
+    "eyelashes01.png": "4b69c0fff2648874460e9caf80c31413c444218a5c50afebc425aeaa65484a35",
+    "bluegreen_eye.png": "653b3154e67f67e118c22acd19c472aa7543e0c229209f687c3f7f669f191fd9"
+  }
+}

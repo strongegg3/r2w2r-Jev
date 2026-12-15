@@ -1,0 +1,7 @@
+/source/**/*
+!/source/**/
+!/source/**/*.py
+!/source/**/UPSTREAM-LICENSE
+__pycache__/
+/output/
+/outputs/

@@ -1,0 +1,26 @@
+{
+  "engine": "Isaac Sim 5.1 CPU PhysX TGS",
+  "hz": 960,
+  "fps": 24,
+  "frames": 67,
+  "dynamic_necklace_bodies": 85,
+  "internal_joints": 85,
+  "dynamic_hand_proxies": 2,
+  "hand_proxy_mass_kg": [
+    0.38,
+    0.24
+  ],
+  "total_jewelry_mass_kg": 0.029322786256670952,
+  "rose_link": "Link_047",
+  "sharpa_link": "Link_041",
+  "incoming_grip_error_m": 0.00020473873883020133,
+  "hand_controller": "Cartesian PD with force and hand-weight gravity compensation, limit 25 N",
+  "grip_model": "timed spherical grip constraints at the human and measured Sharpa pinch centres",
+  "support_begins_frame": 46,
+  "rose_opens_frame": 54,
+  "interval_after_release_s": 0.5,
+  "pendant_drop_after_release_m": 0.03859364986419678,
+  "center_of_mass_drop_after_release_m": 0.03744311437983017,
+  "vertical_com_acceleration_fit_m_s2": 0.15449307705600665,
+  "maximum_interlink_anchor_gap_m": 1.2237600759263276e-05
+}

@@ -1,0 +1,43 @@
+{
+  "public": {
+    "asset/necklace.usdc": "de66d577ed65dcfcc90492aa221a90e0253a498e83e387403ad691c1d42a989e",
+    "v2/photo/film.py": "bd31257d4bcda81c252283bce24e42dd4f429d3231b2682a3c1f724d2878802f",
+    "v2/physics/materials.json": "52353a07aa5c7d3cb073c30ce2ecd1b164aaa5adea772d2e83e7c9ca1ae3d76f",
+    "v2/physics/material_geometry.npz": "20f3df98cfc98276a5e043fe48a3936823931caed0b314525fe3128e71cec106",
+    "v3/photo/film.py": "c955be5cb9b9ead9fcae6f81a0da45e82f1cc9a35d5a95e53fd53b42e8d403cb",
+    "v3/photo/orbit_freeze.py": "9335bda4a585fb02c67d45f9103e4eb18bbb4d147fde5a2648038170b08a3218",
+    "v4/photo/photograph.py": "5b84799be23d1e91ea7bc2e911054aed70cdb43551ba42932b8709a4fa38f8d6",
+    "v5/photo/take.py": "a43e1f058491c26632c780be9e2b79aeb8ebebe689b75e1d4a72a1c1d7c02696",
+    "v5/photo/camera.py": "b4cd62bdeefb8331d413e722957f880159e81085a001bd86e1cc438cd7ce72ee",
+    "v6/photo/marine_stage.py": "743bdbd2499806bf3547ecd81ee08d2c1446126209d8c3c435cc1533c63ea1f0",
+    "v6/photo/bridge_robot.py": "2e0c9b340893b2112a304473f00544568aa5d83bd5bdd73ae0da9b10f0adceac",
+    "v6/physics/palm-inward-hero/air-motion.npz": "86c500d2cc8f530dbed448f4843c0cb0af4af192a2d9afeaad6f06e423541c37",
+    "v6/physics/palm-inward-hero/sharpa_robot_integrated.npz": "f3aa75a6f9b5d22a92f5da1d249da487e6b18c37e8b5b871fc6cf4b723c9454f",
+    "v6/asset/kloofendal_48d_partly_cloudy_puresky_2k.hdr": "5244534e9cf5b606f2ff513aa00ddb161b0a4826ffd88a0d3bd03ac29247d198",
+    "v9/water/shoot_take.py": "8f23a8730a060b6fbce2b5fbd0e6ea085b9759e8092c179e0502ea905beb65e7",
+    "v9/water/continuation-gg/motion.npz": "04589f94de7a81be223e88693c6dd4c90b56446e1e09bcbff5d5a159c58794fd",
+    "v9/water/palm-extended/necklace-physics.usdc": "c9e393ae9cdb86fbc84f61f5f91af39fc159f64390f75dd5e359f81ecad2544a",
+    "v9/water/gas-extended/subframes.npz": "5adcd07b52e3b1a6b3ea82cd35442cc35a5bed4b4becc01e8ea48caf355ef0fc",
+    "v9/water/take.json": "9d017e30365ec54a9c07c091a61b01ca52fee2156ba293cf0c2cbe818b8b189e",
+    "v11/water/take.npz": "90fb186cdf1b9da16631a5d0ecf3a2f62e65c853b97587233f589c4c8d5c06aa"
+  },
+  "assets": {
+    "v29/bed-physics/bank-a/motion.npz": "9c6ce44410f236c9b41654fab3a5763fd9d0684eec620caa3cf76aa6d8e32fb4",
+    "v29/bed-physics/bank-a/model.json": "6df335667d43be5bc348efc86e89eef244463396e0d4b907e26c40ab179c917d",
+    "v29/bed-physics/bank-a/contact-support.json": "e3f2427667430a640884b64e4c7c82f927371aeff289ef19bb40a397b30b3f8d",
+    "v29/optics/Heart_of_the_Ocean.blend": "ec17088fd4532efe6b6ec0bdc8107700c95695475da69a2569cd38987a0865a7",
+    "v29/ending/selected/descent-take.npz": "2bca5e318ceffe83d103c9a6a10e03391627250264438c4b78242d3b8da5ef42",
+    "v29/ending/selected/descent-take.json": "fa6852479fe33378440d765edff3d8e50bdef732e2ad6bf31ad11b281611d45f",
+    "v29/ending/selected/camera.json": "394052cd0314cc9e47feb67d5ee8edf404b09d288b61c3a8771d846304231fe8",
+    "v29/ending/selected-match/camera.json": "1548fea00667cafaf5e760a266d1d96699b7d4cb0aed27a40c80c62f23250f66",
+    "v29/ending/selected-match/studio.npz": "0fee11ee3e9d616d823a0101434eab2dcce31bbd40db109836b2e979d6d124ca",
+    "v3/physics/sealed-center-wet/motion.npz": "2b834ff71b59ae3f48428d1795e8acbcfb029f1cab9452a8af32b38de84821c2",
+    "v3/air/sealed-center-final-output/surface/frame_0602.npz": "c9724d1c0add07d001ba2c648569ef72ebd80344570414f09bc6154e201f78ce",
+    "v9/water/field/surface480/frame_0312.npz": "4ce29ae4746a5d143bef4778817cc97b524bafc32765bc102cef9ee86c4598ef",
+    "v30/edit/submerged/studio.npz": "3bb423ae9939293cef9131e53ad5d576ea5f6e1b5468ebbd1c8f2fb97ab58236",
+    "v30/edit/submerged/retime.json": "3d087b5676ab7170b39876a43c66be6aa812d4eab2ef502a212dc8d696cb4a04",
+    "v31/edit/recorded/bridge.npz": "35308046831388ce5fd726125481ffb83c82399e1c7f30a3386dd20d5d9e3bcf",
+    "v31/edit/recorded/bridge.json": "8f10b36419f1a0b412ac0dd54fa5cf01fffad6e17f35dbba944b79360c5aa40c",
+    "v31/edit/recorded/floor-gain.npy": "53adf1b21f3c8f259611f432e86a38fa149644771debb6c19083ced4ae3f99d3"
+  }
+}

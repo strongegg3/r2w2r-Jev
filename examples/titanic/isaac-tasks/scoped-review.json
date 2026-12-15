@@ -1,0 +1,10 @@
+{
+  "summary": "Two torque-driven arm pairs raised into a hold in Isaac Sim 5.1. Selectively disabling the palm contacts eliminated both measured loads and changed both supported wrist heights. The outside reach eliminated the unintended torso impulse observed in the initial approach.",
+  "applicability": "Upper-body performances with supported standing torsos, actuated arm chains, and brief palm-to-sleeve support.",
+  "limitations": "The character surfaces and joint targets are authored assets. The lower body has fixed stance support. This case measures simulated proxy forces rather than forces recorded from the film performers. The experiment does not establish independent transfer to another capture or a change in model weights.",
+  "negative_results": [
+    "The initial across-body approach produced about 402 N s of combined forearm-to-torso impulse.",
+    "The contact-disabled controls produced zero upward palm support for both wrists."
+  ],
+  "reuse_procedure": "Export metric target frames, solve with finite joint torques, inspect contact loads by body pair, compare a matched pair-disable solve and check wrist response and joint closure. Refit geometry, targets and gains on a new cast."
+}

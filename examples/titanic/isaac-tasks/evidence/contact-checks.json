@@ -1,0 +1,68 @@
+{
+  "frames": 84,
+  "names": [
+    "left",
+    "right"
+  ],
+  "physics_hz": 720,
+  "first_supported_frame_zero_based": [
+    38,
+    37
+  ],
+  "wrist_raise_m": {
+    "Rose/L": 0.3986910581588745,
+    "Rose/R": 0.40799379348754883,
+    "Jack/L": 0.2601974606513977,
+    "Jack/R": 0.2596675157546997
+  },
+  "supported_frames": [
+    45,
+    46
+  ],
+  "mean_hold_palm_force_N": [
+    3.7906032864648638,
+    3.7361466656850872
+  ],
+  "mean_hold_upward_force_on_Rose_N": [
+    3.7801021989434958,
+    3.730587867554277
+  ],
+  "control_peak_palm_force_N": [
+    0.0,
+    0.0
+  ],
+  "rose_mean_supported_minus_control_wrist_height_mm": [
+    2.854958176612854,
+    6.202667951583862
+  ],
+  "precontact_maximum_position_difference_m": 0.0,
+  "maximum_joint_gap_m": 2.8934027395427694e-06,
+  "audited_frames_for_hold_zero_based_inclusive": [
+    59,
+    82
+  ],
+  "jack_on_rose_trunk_impulse_Ns": 0,
+  "gates": {
+    "wrist_raise_over_0.20_m_for_both_actors": true,
+    "unintended_trunk_impulse_below_1_Ns": true,
+    "supported_frames_per_side_at_least_24": true,
+    "hold_upward_load_exceeds_0.5_N_per_sleeve": true,
+    "disabled_pair_force_below_0.0001_N": true,
+    "rose_hands_higher_with_support_by_at_least_1_mm": true,
+    "precontact_motion_matches_within_1_mm": true,
+    "joint_pivots_within_2_mm": true,
+    "initial_collision_exceeds_final_by_over_10_Ns": true
+  },
+  "rejected_initial": {
+    "jack_on_rose_trunk_impulse_Ns": 402.3447401345879,
+    "wrist_raise_m": {
+      "Rose/L": 0.408624529838562,
+      "Rose/R": 0.42219823598861694,
+      "Jack/L": 0.09474694728851318,
+      "Jack/R": 0.1000286340713501
+    },
+    "maximum_angular_speed_rad_s": 3.3246333599090576,
+    "change": "Jack reaches around the outside of the torso and Rose uses lower shoulder and elbow gains."
+  },
+  "passed": true
+}

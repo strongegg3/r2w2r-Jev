@@ -1,0 +1,43 @@
+{
+  "entry": "python run_task.py --task all --isaac-python <Isaac Sim 5.1 interpreter> --output <new directory>",
+  "backend": "Linux, Isaac Sim 5.1, CPU PhysX; --render omitted for the clean-directory solver test",
+  "cast_check_count": 9,
+  "handoff_check_count": 9,
+  "matching_cast_ledger_sha256": {
+    "control/motion.npz": "9404c20624fa5c0eec864a5a38d2c3215ca30019c41033c2e43b1f9b4f18d6d9",
+    "control/physics.json": "2fab2825dec04da2a938cac83ccf8b24e7830dfe0846f09b175d633080456886",
+    "initial/motion.npz": "a3f0290d326b9b0c834f0565a4242e147e3dc0e1464050b6e3ee4d32c08f9a79",
+    "initial/physics.json": "9af76209e9995f64146cbf01dd7864561ea2dce6aaef96fd71a5b8feb52fa089",
+    "production/motion.npz": "4e30075a508319efede9112fc40a9adf70898b2e7ff8fc036920bac313262bfb",
+    "production/physics.json": "21863062de48dac18e2b9cd71db5023e2baa3751291ae2733fb9d7db8b02b459"
+  },
+  "water_surface_shape_frames_y_x": [
+    96,
+    81,
+    141
+  ],
+  "handoff_motion_shape": {
+    "names": [
+      85
+    ],
+    "time_s": [
+      67
+    ],
+    "jewelry_world_xyzw": [
+      67,
+      85,
+      7
+    ],
+    "jewelry_velocity": [
+      67,
+      85,
+      6
+    ]
+  },
+  "ship_travel_m": 34.002316385507584,
+  "verified_new_layers": [
+    "cast/Bow_Cast.usdc",
+    "ocean/Ship_Wave.usdc",
+    "ocean/Liner.usda"
+  ]
+}

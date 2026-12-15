@@ -1,0 +1,101 @@
+{
+  "stage": "Handoff_Film_Final.blend",
+  "sha256": "70544c8225d211db1b9d1cc37b907ec6d648287bb39856e519c253729ba900bd",
+  "frame_count": 96,
+  "shot_frame_range": [
+    0,
+    95
+  ],
+  "film_frame_range": [
+    180,
+    275
+  ],
+  "measurement": "Per-frame reloaded Blender render triangles. Open donor hand and elastic pad meshes use absolute generalized winding number > 0.65 and closest-triangle distances at contained vertices on both sides of FCL intersecting pairs. Depth is a sampled geometric residual, not a certified maximum over the continuous surface or a measured material force. Distances are millimetres.",
+  "meshes": {
+    "rose_right_hand": 1,
+    "robot_render_meshes": 34,
+    "jewelry_rigid_bodies": 85
+  },
+  "rose_vs_necklace": {
+    "surface_crossing_pair_frames": 6,
+    "max_sampled": {
+      "shot_frame": 33,
+      "film_frame": 213,
+      "pair": "Link_047 / ROSE",
+      "sampled_depth_mm": 0.00885
+    },
+    "all_residuals": [
+      {
+        "shot_frame": 33,
+        "film_frame": 213,
+        "pair": "Link_047 / ROSE",
+        "sampled_depth_mm": 0.00885
+      },
+      {
+        "shot_frame": 9,
+        "film_frame": 189,
+        "pair": "Link_047 / ROSE",
+        "sampled_depth_mm": 0.0064
+      },
+      {
+        "shot_frame": 32,
+        "film_frame": 212,
+        "pair": "Link_046 / ROSE",
+        "sampled_depth_mm": 0.00476
+      },
+      {
+        "shot_frame": 29,
+        "film_frame": 209,
+        "pair": "Link_046 / ROSE",
+        "sampled_depth_mm": 0.0
+      },
+      {
+        "shot_frame": 30,
+        "film_frame": 210,
+        "pair": "Link_047 / ROSE",
+        "sampled_depth_mm": 0.0
+      },
+      {
+        "shot_frame": 45,
+        "film_frame": 225,
+        "pair": "Link_047 / ROSE",
+        "sampled_depth_mm": 0.0
+      }
+    ],
+    "donor_supported_frames": [
+      0,
+      53
+    ],
+    "nearest_setting_tolerance_median_mm": 0.03498,
+    "nearest_setting_tolerance_max_mm": 0.05766
+  },
+  "robot_hard_bodies_vs_necklace": {
+    "surface_crossing_pair_frames": 0,
+    "max_sampled": null
+  },
+  "robot_vs_rose": {
+    "surface_crossing_pair_frames": 0,
+    "max_sampled": null
+  },
+  "robot_soft_pads_vs_necklace": {
+    "surface_crossing_pair_frames": 109,
+    "max_sampled": {
+      "shot_frame": 80,
+      "film_frame": 260,
+      "pair": "Link_040 / right_index_elastomer_mesh",
+      "sampled_depth_mm": 0.7073
+    },
+    "pinch_link": "Link_041",
+    "both_pad_contact_interval": [
+      46,
+      95
+    ],
+    "max_pad_gap_during_hold_mm": 0.0,
+    "max_held_link_sampled": {
+      "shot_frame": 58,
+      "film_frame": 238,
+      "pair": "Link_041 / right_index_elastomer_mesh",
+      "sampled_depth_mm": 0.0249
+    }
+  }
+}

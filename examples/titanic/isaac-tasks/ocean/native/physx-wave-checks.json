@@ -1,0 +1,16 @@
+{
+  "engine": "Isaac Sim 5.1 PhysX CPU rigid-body surge, live numerical free surface",
+  "frames": 96,
+  "warmup_s": 20.0,
+  "rate_hz": 24,
+  "mass_kg": 52000000.0,
+  "sea_depth_m": 40.0,
+  "gravity_axis": "Wave restoring gravity 9.81 m/s2. Vertical hull motion is outside the surge model.",
+  "native_surge_travel_m": 34.002316385507584,
+  "native_minus_no_feedback_end_x_m": 0.126312255859375,
+  "native_minus_no_feedback_end_speed_m_s": 0.010194778442382812,
+  "mean_wave_reaction_N": 17863.567727188012,
+  "native_vs_reference_max_position_difference_m": 0.00024140565430030847,
+  "reference": "Independent NumPy kick/drift/kick integration; native PhysX steps are first order.",
+  "intervention": "Same external pressure and incident wave inputs; remove only hull reaction in the second run."
+}

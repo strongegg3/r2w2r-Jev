@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "gates": {
+    "two_runs_use_same_targets": true,
+    "before_grasp_difference_below_1_mm": true,
+    "double_support_from_46_through_53": true,
+    "control_never_engages_receiver": true,
+    "receiver_gap_below_3_mm": true,
+    "original_85_chain_joints_within_2_mm": true,
+    "received_pendant_vertical_excursion_below_0.15_m": true,
+    "missed_pendant_falls_over_0.9_m_in_half_a_second": true,
+    "free_mass_centre_acceleration_within_0.3_m_s2_of_gravity": true
+  },
+  "pre_catch_position_diff_m": 0.0,
+  "overlap_frames_zero_based": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53
+  ],
+  "max_receiver_gap_m": 3.4342892831773497e-06,
+  "max_joint_anchor_gap_m": 1.2237600759263276e-05,
+  "accepted_pendant_drop_after_release_m": 0.03859364986419678,
+  "missed_pendant_drop_after_release_m": 1.2283350229263306,
+  "missed_com_fitted_acceleration_m_s2": -9.810383360872414,
+  "max_com_ballistic_fit_residual_xyz_m": [
+    2.0040439336926896e-05,
+    1.3947874635406032e-05,
+    3.929734135210694e-06
+  ],
+  "free_duration_s": 0.5
+}

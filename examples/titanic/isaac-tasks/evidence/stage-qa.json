@@ -1,0 +1,9 @@
+{
+  "frames": 84,
+  "start": 1.0,
+  "end": 84.0,
+  "body_links": 16,
+  "skinned_garments": 3,
+  "maximum_transform_element_error": 5.551115123125783e-16,
+  "missing_asset_paths": 0
+}
