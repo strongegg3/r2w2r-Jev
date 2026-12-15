@@ -1,0 +1,38 @@
+# Each part keeps its own ignore rules (real2sim/.gitignore, policy_development/.gitignore, ...).
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.idea/
+.DS_Store
+.env.local
+/.venv/
+.claude/worktrees/
+
+
+# runs of the end-to-end layer started from the repository root
+/outputs/
+
+# Local experiments and machine-specific dependencies
+/runs/
+/.runtime/
+/real2sim/third_party/Difix3D/
+
+# Source-only fork. Keep local robot meshes, simulation assets and media untracked.
+*.[dD][aA][eE]
+*.[gG][lL][bB]
+*.[jJ][pP][eE][gG]
+*.[jJ][pP][gG]
+*.[oO][bB][jJ]
+*.[pP][dD][fF]
+*.[pP][nN][gG]
+*.[sS][tT][eE][pP]
+*.[sS][tT][lL]
+*.[uU][sS][dD]
+*.[uU][sS][dD][aA]
+*.[uU][sS][dD][cC]
+*.[uU][sS][dD][zZ]
+.asset_hash

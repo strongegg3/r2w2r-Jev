@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Run the Fruits example from this checkout, including uncommitted edits.
+set -eo pipefail
+case "$*" in
+    ""|--check) ;;
+    *) echo 'Usage: ./bin/run-fruits [--check]' >&2; exit 2 ;;
+esac
+umask 077
+model=gpt-6-sol
+effort=medium
+root=$(cd "$(dirname "$(realpath "$0")")/.." && pwd)
+runtime="$root/.runtime"
+video="$HOME/projects/SimFoundry/docs/assets/example_videos/Fruits.mp4"
+objective="Reconstruct the visible tabletop and a fruit from the supplied walk-around as an editable, interactive workspace in Isaac Sim. Test contact and settling. Source does not supply verified absolute scale."
+unset PYTHONPATH
+source "$runtime/activate.sh"
+cd "$root/real2sim"
+test "$ASTRA_REPO" = "$root" || { echo "Wrong checkout: $ASTRA_REPO" >&2; exit 1; }
+export PYTHON="$PWD/envs/recon/bin/python" PATH="$PWD/envs/recon/bin:$PATH"
+export PYTHONPATH="$runtime/authlibs:$PYTHONPATH"
+export REAL2SIM_SIM_RUNTIME=local REAL2SIM_ISAACLAB_ROOT="$runtime/lab-launcher"
+export REAL2SIM_PHYSICS_DEVICE=cpu REAL2SIM_USE_PROXY=1
+export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=8 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+auth="$HOME/.local/share/real2sim-harness-auth"
+for tool in codex blender ffmpeg bwrap; do command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 1; }; done
+for file in "$video" "$ISAAC_PYTHON" "$REAL2SIM_ISAACLAB_ROOT/isaaclab.sh" "$PYTHON"; do
+    test -r "$file" || { echo "Missing $file" >&2; exit 1; }
+done
+"$PYTHON" - <<'PY'
+from pathlib import Path
+import httpx, jwt, pxr.Usd, real2sim_harness
+path = Path(real2sim_harness.__file__).resolve()
+if path.parent != Path.cwd() / "src/real2sim_harness":
+    raise SystemExit(f"Unexpected harness: {path}")
+print(f"Using {path}")
+PY
+"$PYTHON" -m real2sim_harness.chatgpt_auth status --auth-dir "$auth" |
+    "$PYTHON" -c 'import json,sys; a=json.load(sys.stdin); sys.exit(0 if a["connected"] and a["plan_enabled"] else "ChatGPT plan login required")'
+if [[ "${1:-}" == --check ]]; then
+    run=$(mktemp -d)
+    trap 'unlink "$run/scene-runner.json" && rmdir "$run"' EXIT
+else
+    mkdir -p "$root/runs"
+    base="$root/runs/$(TZ=Asia/Shanghai date +%F)_fruits_${model}-${effort}"
+    run=$base
+    index=1
+    while ! mkdir -- "$run" 2>/dev/null; do
+        if [[ ! -e "$run" && ! -L "$run" ]]; then
+            echo "Cannot create run directory: $run" >&2
+            exit 1
+        fi
+        ((++index))
+        printf -v run '%s_%02d' "$base" "$index"
+    done
+    echo "Run directory: $run"
+    mkdir "$run/logs"
+    export REAL2SIM_RPC_LOG_DIR="$run/logs" REAL2SIM_SIM_CACHE="$run/isaac-cache"
+fi
+"$PYTHON" - "$run/scene-runner.json" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path.cwd()
+runner = root / "tools/run_isaac.sh"
+adapter = root / "scripts/isaac_lab_scene_adapter.py"
+if not (runner.is_file() and adapter.is_file()):
+    raise SystemExit("Missing Isaac adapter")
+config = {
+    "schema_version": 1,
+    "capabilities": ["physx", "rigid", "usd_mesh", "static_environment_collision",
+                     "rigid_support_response", "configurable_timestep", "calibrated_camera"],
+    "argv": [str(runner), str(adapter), "--scene", "{scene}", "--output", "{output}",
+             "--manifest", "{manifest}", "--review-request", "{review_request}",
+             "--steps", "300", "--resolution", "640", "--viz", "none", "--device", "cpu"],
+}
+Path(sys.argv[1]).write_text(json.dumps(config, indent=2) + "\n")
+PY
+args=(generate --scene --backend codex-app-server --auth chatgpt-plan --auth-dir "$auth"
+      --model "$model" --reasoning-effort "$effort" --reference "$video" --objective "$objective"
+      --blender "$(command -v blender)" --scene-runner "$run/scene-runner.json" --runs "$run/results")
+if [[ "${1:-}" == --check ]]; then
+    "$PYTHON" -c 'from real2sim_harness.cli import parser; parser().parse_args()' "${args[@]}"
+    "$root/bin/real2sim-harness" doctor --auth-dir "$auth"
+    exit 0
+fi
+date -Is > "$run/start-time"
+trap 'printf "%s\n" "$?" > "$run/exit-code"; date -Is > "$run/end-time"' EXIT
+git -C "$root" rev-parse HEAD > "$run/commit.txt"
+git -C "$root" status --short > "$run/git-status.txt"
+git -C "$root" diff HEAD --no-ext-diff --no-textconv | sha256sum > "$run/diff.sha256"
+sha256sum "$video" > "$run/video.sha256"
+printf '%s\n' "$objective" > "$run/objective.txt"
+printf '%q ' "$root/bin/real2sim-harness" "${args[@]}" > "$run/command.txt"
+"$root/bin/real2sim-harness" "${args[@]}" > "$run/logs/generate.stdout" 2> "$run/logs/generate.stderr"
