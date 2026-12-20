@@ -54,6 +54,7 @@ from .reference_tools import (
     _workspace_script as _workspace_script,
 )
 from .scene_agent import SCENE_INSTRUCTIONS, SCENE_TOOLS
+from .jev_middleware import JevMiddleware, active_jev_mode, jev_instructions_addendum
 from .skills import SkillRegistry
 from .task_tools import SHARED_OPERATIONS
 from .task_tools import execute as execute_task_tool
@@ -236,7 +237,8 @@ def _run_codex_session(
     else:
         instructions = CODEX_INSTRUCTIONS + (COUSIN_INSTRUCTIONS if mode == "cousin" else "")
     startup = skill_registry.startup(mode)
-    instructions = startup["instructions"] + "\n\n" + instructions
+    jev_mw = JevMiddleware(store, objective=objective, scene_mode=scene_mode)
+    instructions = startup["instructions"] + "\n\n" + instructions + jev_instructions_addendum(jev_mw.mode, scene_mode=scene_mode)
     atomic_json(runtime / "startup_skills.json", {key:value for key,value in startup.items() if key != "instructions"})
     if scene_mode:
         shutil.copy2(Path(__file__).resolve().parents[2] / "docs/SCENES.md", workspace / "scene_contract.md")
@@ -557,6 +559,7 @@ def _run_codex_session(
                                     updates = [row["message"] for row in steering_barrier]
                                     steering_barrier.clear()
                                     raise ValueError("Review new scene steering before acceptance: " + json.dumps(updates, ensure_ascii=False))
+                                jev_mw.check_acceptance("accept_scene", report, max_calls)
                                 final = accept_scene(store, **arguments)
                                 result = final
                             items = [{"type": "inputText", "text": json.dumps(result, ensure_ascii=False)}]
@@ -574,6 +577,7 @@ def _run_codex_session(
                                 from .scene_video import evidence_path
                                 for name in result.get("preview_images", [])[:4]:
                                     items.append({"type": "inputImage", "imageUrl": image_block(evidence_path(result["directory"], name))["image_url"]})
+                            items = jev_mw.on_scene_tool_result(tool_name, arguments, result, items)
                             success = result.get("ok", True)
                         elif tool_name in SHARED_OPERATIONS:
                             if tool_name == "run_blender":
@@ -586,6 +590,7 @@ def _run_codex_session(
                                 report["final_render_calls"] += 1
                             result = execute_task_tool(store, executor, workspace, tool_name, arguments)
                             items = _final_render_items(result)
+                            items = jev_mw.on_object_tool_result(tool_name, arguments, result, items)
                             success = result.ok
                         elif tool_name == "request_cousins":
                             from .cousins import request_cousins
@@ -644,6 +649,7 @@ def _run_codex_session(
                             if requested_cousins:
                                 from .cousins import request_cousins
                                 request_cousins(store, request=requested_cousins)
+                            jev_mw.check_acceptance("accept_result", report, max_calls)
                             final = store.accept(**acceptance)
                             items = [{"type": "inputText", "text": json.dumps(final, ensure_ascii=False)}]
                             success = True
@@ -678,7 +684,7 @@ def _run_codex_session(
                                 {
                                     "type": "inputText",
                                     "text": json.dumps(
-                                        _reference_report(store), ensure_ascii=False
+                                        jev_mw.on_inspect_references(_reference_report(store)), ensure_ascii=False
                                     ),
                                 }
                             ]
@@ -752,6 +758,8 @@ def _run_codex_session(
                     if tool_name in {"accept_result", "accept_scene"} and success:
                         report["status"] = "accepted"
                         report["final"] = final
+                        if jev_mw.enabled:
+                            report["jev"] = jev_mw.summary()
                         return report
                     if tool_name == "submit_cousin_plan" and success:
                         report.update(status=planned["status"], cousin_family=planned["family"], cousin_plan=planned["plan"])

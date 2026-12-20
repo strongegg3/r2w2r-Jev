@@ -41,7 +41,11 @@ if [[ "${1:-}" == --check ]]; then
     trap 'unlink "$run/scene-runner.json" && rmdir "$run"' EXIT
 else
     mkdir -p "$root/runs"
-    base="$root/runs/$(TZ=Asia/Shanghai date +%F)_fruits_${model}-${effort}"
+    jev_suffix=""
+    if [[ -n "${R2W_JEV_MODE:-}" && "${R2W_JEV_MODE}" != "off" ]]; then
+        jev_suffix="_jev-${R2W_JEV_MODE}"
+    fi
+    base="$root/runs/$(TZ=Asia/Shanghai date +%F)_fruits_${model}-${effort}${jev_suffix}"
     run=$base
     index=1
     while ! mkdir -- "$run" 2>/dev/null; do
