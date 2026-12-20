@@ -610,7 +610,7 @@ def object_visual_critic_questions() -> dict[str, QuestionSpec]:
             ],
         ),
         "parts_complete": NoulSpec(
-            instructions="Are all required visible parts of the object (such as the main body and stem) present, intact, and plausibly positioned without floating or detachment?",
+            instructions="Are all required visible parts of the reconstructed object (e.g. main body, handle, rim, interior cavity, lid, or stem) present, intact, and plausibly oriented without floating, detachment, or tipping over?",
         ),
         "visual_gate": ChoiceSpec(
             instructions="Based on the reference photos and current renders, what should the object-building agent do next?",
@@ -627,13 +627,13 @@ def object_visual_critic_questions() -> dict[str, QuestionSpec]:
 def scene_delivery_gate_questions() -> dict[str, QuestionSpec]:
     return {
         "object_supported_on_surface": NoulSpec(
-            instructions="In the settled simulation render and physics report, is the target object stably resting on the tabletop support surface?",
+            instructions="In the settled simulation render and physics report, are the target object(s) stably resting on their support surface?",
         ),
         "no_interpenetration_or_floating": NoulSpec(
             instructions="Is the settled scene free of obvious visual interpenetration, floating gaps, or exploded geometry?",
         ),
         "no_duplicate_objects": NoulSpec(
-            instructions="Does the scene contain the exact intended single target object without unintended duplicate instances?",
+            instructions="Does the scene contain the intended target object(s) cleanly without unintended duplicate or ghost instances?",
         ),
         "scene_appearance_match": ScoreSpec(
             instructions="How closely do the tabletop surface, target object appearance, and overall staging match the real reference scene?",
@@ -685,10 +685,11 @@ def skill_router_questions() -> dict[str, QuestionSpec]:
     }
 
 
-def keyframe_quality_questions() -> dict[str, QuestionSpec]:
+def keyframe_quality_questions(target_description: str | None = None) -> dict[str, QuestionSpec]:
+    desc = target_description or "the target object(s) described in the task state"
     return {
         "target_clearly_visible": NoulSpec(
-            instructions="Is the target red apple clearly visible, unoccluded, and in sharp focus in this video frame?",
+            instructions=f"Are {desc} clearly visible, unoccluded, and in sharp focus in this video frame?",
         ),
         "frame_utility_score": ScoreSpec(
             instructions="How useful is this reference frame for reconstructing the target object's 3D shape, color, and tabletop context?",

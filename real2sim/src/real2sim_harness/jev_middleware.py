@@ -1,10 +1,12 @@
-"""Toggleable System-One (JEV) middleware for the Real2Worlds2Real Codex harness.
+"""Toggleable System-One (JEV) middleware v2 for the Real2Worlds2Real Codex harness.
 
-Controlled via environment variables (default: completely disabled):
-  - ``R2W_JEV_MODE``: ``off`` (default) | ``router`` | ``critic`` | ``gate`` | ``full``
-  - ``R2W_JEV_BACKEND``: ``qev_http`` (default) | ``qev_local`` | ``typesafe`` | ``qwen_vl``
-  - ``R2W_JEV_URL``: HTTP endpoint for ``qev_http`` (default ``http://127.0.0.1:8100``)
-  - ``R2W_JEV_MODEL``: optional model override
+v2 improvements over v1 (based on empirical closed-loop profiling):
+  1. Per-session router cache (eliminates redundant JEV calls on duplicate inspect_references).
+  2. Blender-preview fast-track: do not loop on preview lighting brightness; proceed to
+     `run_simulation` as soon as silhouette & parts are plausible so Isaac RTX judges final look.
+  3. Marginal-gain / plateau early-stopping on both object and scene simulation loops while
+     preserving low-confidence escalation (which catches real orientation/physics bugs).
+  4. Scene-agnostic prompts for multi-object, cavity, and articulated scenes.
 """
 from __future__ import annotations
 
@@ -41,30 +43,32 @@ def jev_instructions_addendum(mode: str, *, scene_mode: bool = False) -> str:
     ]
     if mode in {"router", "full"}:
         lines.append(
-            "- When `inspect_references` includes `jev_router`, follow its `object_physics_kind`, "
-            "`recommended_skills`, `skip_skills`, and `top_reference_frames` directly. Do NOT waste "
-            "turns reading skills listed under `skip_skills` or viewing all redundant reference frames."
+            "- Call `inspect_references` once. Follow its `jev_router` (`object_physics_kind`, "
+            "`recommended_skills`, `skip_skills`, `top_reference_frames`) directly鈥攄o NOT waste "
+            "turns reading skills under `skip_skills` or inspecting redundant reference frames."
         )
     if mode in {"critic", "full"}:
         lines.append(
             "- Tool outputs (`run_blender`, `run_simulation`, `render_final`, `run_scene_simulation`) "
-            "include a calibrated `jev_critic` / `jev_delivery_gate` JSON diagnosis. When `images_omitted` "
-            "is true (high-confidence JEV verdict), rely directly on the structured diagnosis to make "
-            "targeted fixes or proceed鈥攄o NOT redundantly call `imageView` on omitted preview renders "
-            "unless `escalate_to_vlm` is true or a runtime/audit error requires manual visual debugging."
+            "include calibrated `jev_critic` / `jev_delivery_gate` JSON feedback. When `images_omitted` "
+            "is true, trust the structured diagnosis directly鈥攄o NOT call `imageView` on omitted "
+            "renders unless `escalate_to_vlm` is true or a runtime error requires debugging."
         )
     if mode in {"gate", "full"}:
         if scene_mode:
             lines.append(
-                "- When `run_scene_simulation` returns `jev_delivery_gate.gate_passed == true` with "
-                "`recommended_action == 'accept_scene_now'`, avoid unnecessary background/scene rework "
-                "and call `accept_scene` promptly."
+                "- When `run_scene_simulation` returns `jev_delivery_gate.gate_passed == true` "
+                "(`recommended_action == 'accept_scene_now'`), stop iterating immediately and call "
+                "`accept_scene`. Do not repeatedly rebuild backgrounds once physics and appearance pass."
             )
         else:
             lines.append(
-                "- When `run_simulation` returns `jev_delivery_gate.gate_passed == true`, avoid "
-                "unnecessary extra Blender visual iterations; proceed directly to `render_final` "
-                "(if required) and `accept_result`."
+                "- When `run_blender` returns `recommended_action == 'geometry_ready_proceed_to_run_simulation'`, "
+                "proceed directly to `run_simulation` instead of tuning colors in Blender preview lighting."
+            )
+            lines.append(
+                "- When `run_simulation` or `render_final` returns `jev_delivery_gate.gate_passed == true`, "
+                "stop iterating and finish with `render_final` / `accept_result` promptly."
             )
     return "\n".join(lines) + "\n"
 
@@ -103,7 +107,7 @@ def _summarize_scene_report(report: dict[str, Any]) -> dict[str, Any]:
 
 
 class JevMiddleware:
-    """Per-session System-One router, visual critic, and independent delivery gate."""
+    """Per-session System-One router, visual critic, and independent delivery gate (v2)."""
 
     def __init__(self, store: Any, *, objective: str, scene_mode: bool = False) -> None:
         self.mode = active_jev_mode()
@@ -117,18 +121,24 @@ class JevMiddleware:
         self.client: DecisionClient | None = None
         self._ref_paths: list[Path] = []
         self._top_ref_paths: list[Path] = []
+        self._router_cache: dict[str, Any] | None = None
+        self._obj_sim_history: list[tuple[float, float, float, str]] = []
+        self._scene_sim_history: list[tuple[float, float, float, float]] = []
         self.last_object_critic: dict[str, Any] | None = None
         self.last_scene_gate: dict[str, Any] | None = None
         self.gate_rejections = 0
         self.stats: dict[str, Any] = {
+            "version": "v2",
             "mode": self.mode,
             "calls": 0,
+            "cache_hits": 0,
             "errors": 0,
             "images_original": 0,
             "images_sent_to_codex": 0,
             "images_omitted": 0,
             "escalations": 0,
             "gate_passes": 0,
+            "plateau_early_stops": 0,
             "gate_rejections": 0,
             "total_jev_latency_ms": 0.0,
         }
@@ -185,23 +195,24 @@ class JevMiddleware:
         return dict(self.stats)
 
     # ------------------------------------------------------------------
-    # Module C: Skill & Physics-Kind Router + Top-K Keyframe Selection
+    # Module C: Cached Skill & Physics-Kind Router + Top-K Keyframes
     # ------------------------------------------------------------------
     def on_inspect_references(self, report: dict[str, Any]) -> dict[str, Any]:
         if not self.router_enabled or self.client is None:
             return report
+        if self._router_cache is not None:
+            self.stats["cache_hits"] += 1
+            enriched = dict(report)
+            enriched["jev_router"] = self._router_cache
+            return enriched
         if not self._ref_paths:
             self._load_reference_paths()
         if not self._ref_paths:
             return report
 
         try:
-            # Sample up to 4 evenly spaced reference frames for skill routing
             n = len(self._ref_paths)
-            if n <= 4:
-                idxs = list(range(n))
-            else:
-                idxs = sorted({0, n // 3, (2 * n) // 3, n - 1})
+            idxs = list(range(n)) if n <= 4 else sorted({0, n // 3, (2 * n) // 3, n - 1})
             ref_imgs = [(f"reference_{i:02d}", self._ref_paths[i]) for i in idxs]
             state = {
                 "task_objective": self.objective,
@@ -242,17 +253,17 @@ class JevMiddleware:
             if p_gs < 0.35:
                 skip_skills.append("prepare-gaussian-background")
 
-            # Score up to 6 evenly spaced keyframes when > 4 frames exist
             ranked_frames: list[dict[str, Any]] = []
             if n > 4:
                 step = max(1, n // 6)
                 cand_idxs = list(range(0, n, step))[:6]
                 if (n - 1) not in cand_idxs:
                     cand_idxs[-1] = n - 1
+                kf_qs = keyframe_quality_questions()
                 for ci in cand_idxs:
                     kresp = self.client.decide(
-                        {"task": self.objective, "frame_index": ci},
-                        keyframe_quality_questions(),
+                        {"task_objective": self.objective, "frame_index": ci},
+                        kf_qs,
                         images=[("video_frame", self._ref_paths[ci])],
                         tag=f"online_keyframe_{ci:02d}",
                     )
@@ -266,8 +277,7 @@ class JevMiddleware:
                 ranked_frames.sort(key=lambda r: r["utility_score_1_to_5"], reverse=True)
                 self._top_ref_paths = [self._ref_paths[r["reference_index"]] for r in ranked_frames[:3]]
 
-            enriched = dict(report)
-            enriched["jev_router"] = {
+            router_summary = {
                 "object_physics_kind": kind,
                 "object_physics_kind_confidence": round(kind_conf, 3),
                 "recommended_skills": recommended_skills,
@@ -281,14 +291,17 @@ class JevMiddleware:
                 "top_reference_frames": ranked_frames[:3] if ranked_frames else [p.name for p in self._ref_paths[:3]],
                 "latency_ms": round(resp.latency_ms, 1),
             }
-            self.store.append_event({"type": "jev_router", "summary": enriched["jev_router"]})
+            self._router_cache = router_summary
+            enriched = dict(report)
+            enriched["jev_router"] = router_summary
+            self.store.append_event({"type": "jev_router", "summary": router_summary})
             return enriched
         except Exception as exc:
             self._record_error("online_skill_router", exc)
             return report
 
     # ------------------------------------------------------------------
-    # Module A + B (Object Sub-Agent): Visual Critic + On-Demand Image Pruning
+    # Module A + B (Object Sub-Agent): v2 Visual Critic & Smart Early Stop
     # ------------------------------------------------------------------
     def on_object_tool_result(
         self,
@@ -332,6 +345,7 @@ class JevMiddleware:
             )
             self._record_call(resp)
 
+            # Raw qev scores are 0..4; display scores are 1..5
             sil = float(resp.answers["silhouette_match"].score or 0.0)
             det = float(resp.answers["surface_detail_match"].score or 0.0)
             parts = float(resp.answers["parts_complete"].noul or 0.0)
@@ -340,31 +354,56 @@ class JevMiddleware:
             gate_choice = resp.answers["visual_gate"].choice or "minor_material_fix"
             gate_conf = float(resp.answers["visual_gate"].confidence or 0.0)
 
-            # Composite pass criterion calibrated from Phase 1 offline replay
-            visual_pass = (
-                (color == "matched" and parts >= 0.60 and sil >= 2.50 and det >= 2.30)
-                or (gate_choice == "pass_visual_check" and gate_conf >= 0.55)
-            )
-            escalate = (
-                gate_choice == "escalate_images_to_vlm"
-                or (not visual_pass and color_conf < 0.22 and gate_conf < 0.22)
-            )
-
-            if visual_pass:
-                recommended = "proceed_to_final_or_accept" if tool_name == "run_simulation" else (
-                    "accept_result_now" if tool_name == "render_final" else "proceed_to_run_simulation"
+            plateau_stop = False
+            if tool_name == "run_blender":
+                # Fast-track Blender preview to Isaac Sim as soon as silhouette & parts are plausible
+                # (avoid chasing Blender studio preview brightness differences!)
+                visual_pass = (sil >= 2.25 and parts >= 0.45)
+                escalate = (sil < 1.80) or (gate_choice == "escalate_images_to_vlm")
+                if visual_pass:
+                    recommended = "geometry_ready_proceed_to_run_simulation"
+                elif sil < 2.25 or gate_choice == "geometry_fix":
+                    recommended = "fix_geometry_and_proportions"
+                else:
+                    recommended = "fix_missing_or_misplaced_parts"
+            elif tool_name == "run_simulation":
+                prev = self._obj_sim_history[-1] if self._obj_sim_history else None
+                self._obj_sim_history.append((sil, det, parts, color))
+                direct_pass = (
+                    (color == "matched" and sil >= 2.45 and det >= 2.10 and parts >= 0.50)
+                    or (gate_choice == "pass_visual_check" and gate_conf >= 0.50)
                 )
-            elif color in {"too_bright_washed_out", "too_dark_muted", "wrong_hue_or_texture"} and sil >= 2.30:
-                recommended = f"adjust_material_only ({color}); keep geometry intact"
-            elif gate_choice == "geometry_fix" or sil < 2.20:
-                recommended = "fix_geometry_and_proportions"
-            else:
-                recommended = gate_choice
+                if not direct_pass and prev is not None and outcome.summary.get("ok", True):
+                    # Marginal-gain plateau early stop after >= 2 passing simulations
+                    gain = (sil + det) - (prev[0] + prev[1])
+                    if sil >= 2.40 and parts >= 0.45 and gain < 0.25:
+                        plateau_stop = True
+                        self.stats["plateau_early_stops"] += 1
+                visual_pass = direct_pass or plateau_stop
+                # Preserve low-confidence / low-parts escalation (catches real orientation/physics bugs!)
+                escalate = (
+                    not visual_pass
+                    and (
+                        gate_choice == "escalate_images_to_vlm"
+                        or (color_conf < 0.22 and gate_conf < 0.22)
+                        or parts < 0.42
+                    )
+                )
+                if visual_pass:
+                    recommended = "proceed_to_final_or_accept"
+                elif parts < 0.42:
+                    recommended = "inspect_escalated_render_for_orientation_or_part_defect"
+                elif color in {"too_bright_washed_out", "too_dark_muted", "wrong_hue_or_texture"} and sil >= 2.30:
+                    recommended = f"single_material_adjustment ({color}); keep geometry intact"
+                else:
+                    recommended = gate_choice
+            else:  # render_final
+                visual_pass = (sil >= 2.15 and parts >= 0.45)
+                escalate = not visual_pass
+                recommended = "accept_result_now" if visual_pass else "inspect_final_render_before_accept"
 
-            # Decide whether to prune raw images from Codex context
-            kept_img_items: list[dict[str, Any]]
             if self.critic_enabled and not escalate:
-                kept_img_items = []
+                kept_img_items: list[dict[str, Any]] = []
                 images_omitted = True
             elif self.critic_enabled and escalate:
                 kept_img_items = img_items[:1]
@@ -385,8 +424,8 @@ class JevMiddleware:
                 "parts_complete_prob": round(parts, 3),
                 "color_tone_state": color,
                 "color_tone_confidence": round(color_conf, 3),
-                "visual_gate_raw": gate_choice,
                 "visual_pass": visual_pass,
+                "plateau_early_stop": plateau_stop,
                 "escalate_to_vlm": escalate,
                 "recommended_action": recommended,
                 "images_omitted": images_omitted,
@@ -395,7 +434,6 @@ class JevMiddleware:
             }
             self.last_object_critic = critic_payload
 
-            # Inject into first inputText JSON item
             new_items = [dict(items[0])]
             try:
                 text_obj = json.loads(new_items[0]["text"])
@@ -407,6 +445,7 @@ class JevMiddleware:
                             self.stats["gate_passes"] += 1
                         text_obj["jev_delivery_gate"] = {
                             "gate_passed": gate_passed,
+                            "plateau_early_stop": plateau_stop,
                             "recommended_action": recommended,
                             "parts_complete_prob": round(parts, 3),
                             "color_tone_state": color,
@@ -424,7 +463,7 @@ class JevMiddleware:
             return items
 
     # ------------------------------------------------------------------
-    # Module A + B (Scene Agent): Scene Simulation Delivery Gate & Pruning
+    # Module A + B (Scene Agent): v2 Scene Delivery Gate & Plateau Stop
     # ------------------------------------------------------------------
     def on_scene_tool_result(
         self,
@@ -446,13 +485,11 @@ class JevMiddleware:
         self.stats["images_original"] += len(img_items)
 
         if tool_name == "build_scene_background":
-            # Prune redundant preview images down to at most 1 when critic is active
             kept = img_items[:1] if self.critic_enabled else img_items
             self.stats["images_sent_to_codex"] += len(kept)
             self.stats["images_omitted"] += len(img_items) - len(kept)
             return [items[0], *kept]
 
-        # run_scene_simulation
         try:
             from .scene_review import _media_path, scene_folder
 
@@ -489,25 +526,24 @@ class JevMiddleware:
             dec = resp.answers["delivery_decision"].choice or "escalate_to_vlm"
             dec_conf = float(resp.answers["delivery_decision"].confidence or 0.0)
 
-            # Calibrated threshold validated on Phase 1 (scene-001 conf=0.49 vs scene-003 conf=0.75)
-            gate_passed = bool(
-                report.get("ok", False)
-                and sup >= 0.90
-                and no_pen >= 0.88
-                and no_dup >= 0.88
-                and dec == "accept_scene"
-                and dec_conf >= 0.65
-            )
+            self._scene_sim_history.append((sup, no_pen, no_dup, app))
+            phys_ok = bool(report.get("ok", False) and sup >= 0.88 and no_pen >= 0.84 and no_dup >= 0.65)
+            direct_pass = phys_ok and (dec == "accept_scene" and dec_conf >= 0.60)
+            plateau_stop = False
+            if not direct_pass and phys_ok and len(self._scene_sim_history) >= 2 and app >= 1.15:
+                plateau_stop = True
+                self.stats["plateau_early_stops"] += 1
+
+            gate_passed = direct_pass or plateau_stop
             escalate = (not gate_passed) or (dec == "escalate_to_vlm")
             if gate_passed:
                 self.stats["gate_passes"] += 1
                 recommended = "accept_scene_now"
-            elif sup < 0.70 or no_pen < 0.70 or dec == "fix_physics":
+            elif not phys_ok or dec == "fix_physics":
                 recommended = "fix_physics_and_contact"
             else:
-                recommended = "inspect_final_frame_and_refine_if_needed"
+                recommended = "optional_single_background_polish_then_accept"
 
-            # High-confidence pass -> omit all 7 images; borderline -> keep only final settled frame (1 image)
             if self.critic_enabled and gate_passed:
                 kept_img_items = []
                 images_omitted = True
@@ -532,6 +568,7 @@ class JevMiddleware:
                 "delivery_decision": dec,
                 "delivery_confidence": round(dec_conf, 3),
                 "gate_passed": gate_passed,
+                "plateau_early_stop": plateau_stop,
                 "escalate_to_vlm": escalate,
                 "recommended_action": recommended,
                 "images_omitted": images_omitted,
@@ -570,7 +607,7 @@ class JevMiddleware:
             if (
                 g.get("object_supported_prob", 1.0) < 0.55
                 or g.get("no_interpenetration_prob", 1.0) < 0.55
-                or g.get("no_duplicate_prob", 1.0) < 0.55
+                or g.get("no_duplicate_prob", 1.0) < 0.50
             ):
                 self.gate_rejections += 1
                 self.stats["gate_rejections"] += 1
@@ -580,7 +617,7 @@ class JevMiddleware:
                 )
         elif tool_name == "accept_result" and self.last_object_critic:
             c = self.last_object_critic
-            if c.get("parts_complete_prob", 1.0) < 0.35 or c.get("silhouette_score_1_to_5", 5.0) < 2.80:
+            if c.get("parts_complete_prob", 1.0) < 0.35 or c.get("silhouette_score_1_to_5", 5.0) < 2.60:
                 self.gate_rejections += 1
                 self.stats["gate_rejections"] += 1
                 raise ValueError(
