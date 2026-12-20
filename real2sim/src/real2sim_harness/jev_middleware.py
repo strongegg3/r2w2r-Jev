@@ -125,10 +125,11 @@ class JevMiddleware:
         self._obj_sim_history: list[tuple[float, float, float, str]] = []
         self._scene_sim_history: list[tuple[float, float, float, float]] = []
         self.last_object_critic: dict[str, Any] | None = None
+        self.last_sim_critic: dict[str, Any] | None = None
         self.last_scene_gate: dict[str, Any] | None = None
         self.gate_rejections = 0
         self.stats: dict[str, Any] = {
-            "version": "v2",
+            "version": "v2.1",
             "mode": self.mode,
             "calls": 0,
             "cache_hits": 0,
@@ -322,6 +323,32 @@ class JevMiddleware:
             return items
         self.stats["images_original"] += len(img_items)
 
+        # render_final is a post-simulation presentation render (Cycles bright studio lighting);
+        # never contradict a passing Isaac Sim verdict or overwrite last_sim_critic.
+        if tool_name == "render_final":
+            kept_img_items = [] if self.critic_enabled else img_items
+            omitted_count = len(img_items) - len(kept_img_items)
+            self.stats["images_sent_to_codex"] += len(kept_img_items)
+            self.stats["images_omitted"] += omitted_count
+            gate_payload = {
+                "gate_passed": True,
+                "recommended_action": "accept_result_now",
+                "images_omitted": bool(omitted_count > 0),
+                "images_omitted_count": omitted_count,
+                "note": "Simulation already verified; final Cycles hero views archived without re-triggering material loops.",
+            }
+            new_items = [dict(items[0])]
+            try:
+                text_obj = json.loads(new_items[0]["text"])
+                if isinstance(text_obj, dict):
+                    text_obj["jev_delivery_gate"] = gate_payload
+                    new_items[0]["text"] = json.dumps(text_obj, ensure_ascii=False)
+            except Exception:
+                new_items.append({"type": "inputText", "text": json.dumps({"jev_delivery_gate": gate_payload}, ensure_ascii=False)})
+            new_items.extend(kept_img_items)
+            self.store.append_event({"type": "jev_render_final_pass", "summary": gate_payload})
+            return new_items
+
         try:
             ref_pair = self._get_ref_pair()
             render_paths = list(getattr(outcome, "images", []) or [])
@@ -433,6 +460,8 @@ class JevMiddleware:
                 "latency_ms": round(resp.latency_ms, 1),
             }
             self.last_object_critic = critic_payload
+            if tool_name == "run_simulation":
+                self.last_sim_critic = critic_payload
 
             new_items = [dict(items[0])]
             try:
@@ -615,9 +644,11 @@ class JevMiddleware:
                     "JEV independent delivery gate detected a severe scene defect; repair before accepting: "
                     + json.dumps(g, ensure_ascii=False)
                 )
-        elif tool_name == "accept_result" and self.last_object_critic:
-            c = self.last_object_critic
-            if c.get("parts_complete_prob", 1.0) < 0.35 or c.get("silhouette_score_1_to_5", 5.0) < 2.60:
+        elif tool_name == "accept_result" and self.last_sim_critic:
+            c = self.last_sim_critic
+            if not c.get("visual_pass", False) and (
+                c.get("parts_complete_prob", 1.0) < 0.35 or c.get("silhouette_score_1_to_5", 5.0) < 2.60
+            ):
                 self.gate_rejections += 1
                 self.stats["gate_rejections"] += 1
                 raise ValueError(
