@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /opt/conda/etc/profile.d/conda.sh
+conda activate "$HOME/.conda/envs/real2worlds2real"
+MODEL="${R2W_JEV_MODEL:-$HOME/models/real2worlds2real/OneJev1.6-9B}"
+PORT="${R2W_JEV_PORT:-8100}"
+exec qev serve --model "$MODEL" --multimodal --no-cuda-graphs --host 127.0.0.1 --port "$PORT" "$@"
